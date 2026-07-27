@@ -81,7 +81,7 @@ However, keep the architecture modular enough that a future multi-tenant SaaS ve
 * App Router
 * TypeScript
 * styled-components
-* Zustand where appropriate
+* TanStack Query for server state
 * REST API communication with Express
 * Responsive, mobile-first UI
 
@@ -845,24 +845,46 @@ EmptyState
 
 ---
 
-# Frontend State Management
+## State Management
 
-Use Zustand where client-side global state is beneficial.
+Use TanStack Query for server state.
 
-Potential state:
+This includes:
 
-* Cart
-* Auth/session UI state
-* Temporary checkout state
+- Products
+- Categories
+- Cart data where the backend is the source of truth
+- Orders
+- Customers
+- Delivery zones
+- Store settings
+- Admin data
 
-The backend remains the source of truth for:
+Use local React state for local UI state.
 
-* Products
-* Prices
-* Inventory
-* Orders
-* Payment status
-* Permissions
+This includes:
+
+- Modal visibility
+- Form state
+- Dropdown state
+- Temporary selections
+- UI interaction state
+
+Do not install or introduce Zustand.
+
+Do not introduce another global state management library unless the architecture is explicitly reconsidered.
+
+Avoid multiple sources of truth.
+
+The backend is the source of truth for:
+
+- Products
+- Prices
+- Inventory
+- Orders
+- Payment status
+- Delivery fees
+- Permissions
 
 ---
 

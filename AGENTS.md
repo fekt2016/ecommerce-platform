@@ -113,6 +113,8 @@ Reuse existing abstractions where appropriate.
 
 ## 8. Frontend Rules
 
+
+
 Use:
 
 * Next.js App Router
@@ -120,6 +122,7 @@ Use:
 * styled-components
 * Centralized theme tokens
 * Reusable components
+* TanStack Query for server state
 
 Do not use Tailwind CSS.
 
@@ -139,6 +142,41 @@ Check for:
 * Accessibility issues
 
 ---
+
+---
+
+## 8.1 State Management
+
+Use TanStack Query for server state, including:
+
+* Products
+* Orders
+* Customers
+* Delivery zones
+* Store settings
+* Cart data where the backend is the source of truth
+
+Use local React state for local UI state, including:
+
+* Modal visibility
+* Form state
+* Temporary UI selections
+* Dropdown state
+* Local interaction state
+
+Do not introduce Zustand or another global state management library unless a specific client-only global state requirement cannot reasonably be handled with React state.
+
+Avoid multiple sources of truth.
+
+The backend remains the source of truth for:
+
+* Products
+* Prices
+* Inventory
+* Orders
+* Payment status
+* Delivery fees
+* Permissions
 
 ## 9. Backend Rules
 
