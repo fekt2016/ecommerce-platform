@@ -7,43 +7,29 @@ import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { useFeaturedProducts } from '@/hooks/useProducts';
 import { ErrorState } from '@/components/ui/ErrorState';
-import { api } from '@/lib/api';
-import { useQuery } from '@tanstack/react-query';
-import type { StoreSettings } from '@/types';
+import { useStoreSettings } from '@/hooks/useStore';
 
 export default function HomePage() {
   const { data: featuredProducts, isLoading, isError, error, refetch } = useFeaturedProducts(8);
-  const { data: settings } = useQuery({
-    queryKey: ['store-settings'],
-    queryFn: () =>
-      api<{ data: StoreSettings }>('/store-settings').then((r) => r.data),
-    staleTime: 300000,
-  });
+  const { data: settings } = useStoreSettings();
 
   const slides = (settings?.heroSlides || [])
     .filter((s) => s.isActive)
     .sort((a, b) => a.sortOrder - b.sortOrder);
 
   const [current, setCurrent] = useState(0);
-  const [direction, setDirection] = useState<'next' | 'prev'>('next');
 
-  const goTo = useCallback(
-    (index: number) => {
-      setDirection(index > current ? 'next' : 'prev');
-      setCurrent(index);
-    },
-    [current]
-  );
+  const goTo = useCallback((index: number) => {
+    setCurrent(index);
+  }, []);
 
   const next = useCallback(() => {
     if (slides.length === 0) return;
-    setDirection('next');
     setCurrent((c) => (c + 1) % slides.length);
   }, [slides.length]);
 
   const prev = useCallback(() => {
     if (slides.length === 0) return;
-    setDirection('prev');
     setCurrent((c) => (c - 1 + slides.length) % slides.length);
   }, [slides.length]);
 
@@ -57,13 +43,12 @@ export default function HomePage() {
 
   return (
     <>
-      {slides.length > 0 && slide ? (
+      {slides.length > 0 && slide && (
         <HeroSlider>
           {slides.map((s, i) => (
             <Slide
               key={s._id || i}
               $active={i === current}
-              $direction={direction}
               $image={s.image.url}
             >
               <SlideOverlay />
@@ -88,18 +73,6 @@ export default function HomePage() {
             </>
           )}
         </HeroSlider>
-      ) : (
-        <Hero>
-          <HeroContent>
-            <HeroTitle>Discover Quality Products</HeroTitle>
-            <HeroText>
-              Shop our curated collection of premium products
-            </HeroText>
-            <Button as="a" href="/products" $size="lg">
-              Shop Now
-            </Button>
-          </HeroContent>
-        </Hero>
       )}
 
       <Container>
@@ -148,37 +121,13 @@ export default function HomePage() {
   );
 }
 
-const Hero = styled.section`
-  background: linear-gradient(135deg, ${({ theme }) => theme.colors.primary}, ${({ theme }) => theme.colors.accent});
-  color: ${({ theme }) => theme.colors.white};
-  padding: ${({ theme }) => `${theme.spacing[24]} 0`};
-  text-align: center;
-`;
-
-const HeroContent = styled.div`
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 0 ${({ theme }) => theme.spacing[4]};
-`;
-
-const HeroTitle = styled.h1`
-  font-size: ${({ theme }) => theme.typography.fontSize['5xl']};
-  margin-bottom: ${({ theme }) => theme.spacing[4]};
-`;
-
-const HeroText = styled.p`
-  font-size: ${({ theme }) => theme.typography.fontSize.lg};
-  margin-bottom: ${({ theme }) => theme.spacing[8]};
-  opacity: 0.9;
-`;
-
 const HeroSlider = styled.section`
   position: relative;
   height: 500px;
   overflow: hidden;
 `;
 
-const Slide = styled.div<{ $active: boolean; $direction: 'next' | 'prev'; $image: string }>`
+const Slide = styled.div<{ $active: boolean; $image: string }>`
   position: absolute;
   inset: 0;
   display: flex;
@@ -187,14 +136,8 @@ const Slide = styled.div<{ $active: boolean; $direction: 'next' | 'prev'; $image
   background-image: url(${({ $image }) => $image});
   background-size: cover;
   background-position: center;
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transition: opacity 0.6s ease;
   opacity: ${({ $active }) => ($active ? 1 : 0)};
-  transform: ${({ $active, $direction }) =>
-    $active
-      ? 'translateX(0)'
-      : $direction === 'next'
-      ? 'translateX(100%)'
-      : 'translateX(-100%)'};
   z-index: ${({ $active }) => ($active ? 1 : 0)};
 `;
 
@@ -237,7 +180,7 @@ const ArrowLeft = styled.button`
   z-index: 3;
   background: rgba(255,255,255,0.2);
   border: none;
-  color: #fff;
+  color: ${({ theme }) => theme.colors.white};
   font-size: 2.5rem;
   width: 48px;
   height: 48px;
@@ -246,10 +189,12 @@ const ArrowLeft = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s;
+  transition: background ${({ theme }) => theme.transitions.fast};
 
-  &:hover {
-    background: rgba(255,255,255,0.4);
+  @media (hover: hover) {
+    &:hover {
+      background: rgba(255,255,255,0.4);
+    }
   }
 `;
 
@@ -272,10 +217,10 @@ const Dot = styled.button<{ $active: boolean }>`
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 2px solid #fff;
-  background: ${({ $active }) => ($active ? '#fff' : 'transparent')};
+  border: 2px solid ${({ theme }) => theme.colors.white};
+  background: ${({ theme, $active }) => ($active ? theme.colors.white : 'transparent')};
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background ${({ theme }) => theme.transitions.fast};
 `;
 
 const Section = styled.section`

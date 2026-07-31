@@ -8,7 +8,7 @@ export async function getDeliveryZones(
   next: NextFunction
 ): Promise<void> {
   try {
-    const zones = await DeliveryZone.find({ isActive: true }).sort({ name: 1 });
+    const zones = await DeliveryZone.find({ isActive: true }).sort({ name: 1 }).lean();
     res.json({ success: true, data: zones });
   } catch (error) {
     next(error);
@@ -21,7 +21,7 @@ export async function getAllDeliveryZones(
   next: NextFunction
 ): Promise<void> {
   try {
-    const zones = await DeliveryZone.find().sort({ name: 1 });
+    const zones = await DeliveryZone.find().sort({ name: 1 }).lean();
     res.json({ success: true, data: zones });
   } catch (error) {
     next(error);
@@ -34,7 +34,8 @@ export async function createDeliveryZone(
   next: NextFunction
 ): Promise<void> {
   try {
-    const zone = await DeliveryZone.create(req.body);
+    const { name, areas, deliveryFee, estimatedDeliveryTime, isActive } = req.body;
+    const zone = await DeliveryZone.create({ name, areas, deliveryFee, estimatedDeliveryTime, isActive });
     res.status(201).json({ success: true, data: zone });
   } catch (error) {
     next(error);
@@ -47,7 +48,12 @@ export async function updateDeliveryZone(
   next: NextFunction
 ): Promise<void> {
   try {
-    const zone = await DeliveryZone.findByIdAndUpdate(req.params.id, req.body, {
+    const allowed: Record<string, unknown> = {};
+    const fields = ['name', 'areas', 'deliveryFee', 'estimatedDeliveryTime', 'isActive'];
+    for (const f of fields) {
+      if (req.body[f] !== undefined) allowed[f] = req.body[f];
+    }
+    const zone = await DeliveryZone.findByIdAndUpdate(req.params.id, allowed, {
       new: true,
       runValidators: true,
     });

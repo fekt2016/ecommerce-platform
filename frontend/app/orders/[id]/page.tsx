@@ -1,15 +1,18 @@
 'use client';
 
+import { useState } from 'react';
 import { useParams } from 'next/navigation';
 import styled from 'styled-components';
 import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { useOrder } from '@/hooks/useOrders';
+import { TrackingModal } from '@/components/orders/TrackingModal';
 
 export default function OrderDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data: order, isLoading, isError, error, refetch } = useOrder(id);
+  const [trackingModalOpen, setTrackingModalOpen] = useState(false);
 
   if (isError) return <Container><ErrorState message={error?.message} onRetry={refetch} /></Container>;
   if (isLoading) return <Container><Loading>Loading...</Loading></Container>;
@@ -99,12 +102,24 @@ export default function OrderDetailPage() {
           <Pill $status={order.paymentStatus === 'paid' ? 'paid' : 'pending'}>
             {order.paymentStatus === 'paid' ? 'Paid' : 'Payment Pending'}
           </Pill>
+          {order.trackingNumber && (
+            <TrackingPill onClick={() => setTrackingModalOpen(true)}>
+              Tracking: {order.trackingNumber}
+            </TrackingPill>
+          )}
         </PaymentInfo>
 
         <Button onClick={() => window.location.href = '/orders'} $variant="outline">
           Back to Orders
         </Button>
       </Wrapper>
+
+      <TrackingModal
+        isOpen={trackingModalOpen}
+        onClose={() => setTrackingModalOpen(false)}
+        trackingNumber={order.trackingNumber || ''}
+        history={order.trackingHistory || []}
+      />
     </Container>
   );
 }
@@ -227,6 +242,18 @@ const Pill = styled.span<{ $status?: string }>`
     $status === 'paid' ? theme.colors.success :
     $status === 'pending' ? theme.colors.warning :
     theme.colors.text};
+`;
+
+const TrackingPill = styled.span`
+  padding: ${({ theme }) => `${theme.spacing[1]} ${theme.spacing[3]}`};
+  font-size: ${({ theme }) => theme.typography.fontSize.sm};
+  font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
+  border-radius: ${({ theme }) => theme.radii.full};
+  background: ${({ theme }) => theme.colors.backgroundAlt};
+  color: ${({ theme }) => theme.colors.primary};
+  cursor: pointer;
+  transition: opacity 0.2s;
+  &:hover { opacity: 0.8; }
 `;
 
 const Loading = styled.p`

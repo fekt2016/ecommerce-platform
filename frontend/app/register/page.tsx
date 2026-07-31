@@ -6,6 +6,7 @@ import styled from 'styled-components';
 import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { Spinner } from '@/components/ui/Spinner';
 import { useRegister } from '@/hooks/useAuth';
 
 export default function RegisterPage() {
@@ -61,7 +62,7 @@ export default function RegisterPage() {
             />
           </Field>
           <Button type="submit" $fullWidth disabled={register.isPending}>
-            {register.isPending ? 'Creating account...' : 'Create Account'}
+            {register.isPending ? <><Spinner /> Creating account...</> : 'Create Account'}
           </Button>
         </Form>
         <FooterText>

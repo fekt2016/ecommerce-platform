@@ -46,7 +46,9 @@ export async function optionalAuth(
     const decoded = jwt.verify(token, config.jwtSecret) as { id: string };
     const user = await User.findById(decoded.id);
     if (user) req.user = user;
-  } catch {}
+  } catch (_err) {
+    // token verification failure — user stays unauthenticated
+  }
   next();
 }
 

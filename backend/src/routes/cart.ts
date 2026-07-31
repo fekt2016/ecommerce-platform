@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import {
-  getCart,
+  getCartHandler,
   addToCart,
   updateCartItem,
   removeFromCart,
@@ -8,12 +8,14 @@ import {
   guestSignOut,
 } from '../controllers/cartController';
 import { optionalAuth } from '../middleware/auth';
+import { addToCartValidation, updateCartItemValidation } from '../validators/cart';
+import { handleValidation } from '../utils/validation';
 
 const router = Router();
 
-router.get('/', optionalAuth, getCart);
-router.post('/items', optionalAuth, addToCart);
-router.patch('/items/:productId', optionalAuth, updateCartItem);
+router.get('/', optionalAuth, getCartHandler);
+router.post('/items', optionalAuth, addToCartValidation, handleValidation, addToCart);
+router.patch('/items/:productId', optionalAuth, updateCartItemValidation, handleValidation, updateCartItem);
 router.delete('/items/:productId', optionalAuth, removeFromCart);
 router.delete('/', optionalAuth, clearCart);
 router.post('/sign-out', guestSignOut);

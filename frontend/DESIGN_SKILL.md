@@ -2,6 +2,8 @@
 
 Maintain the color theme, typography, and component system across the frontend. This file is the source of truth for visual consistency.
 
+> **UI/UX Pro Max companion** — Use `.opencode/skills/ui-ux-pro-max/SKILL.md` as a design research tool for inspiration (colors, UX patterns, layouts). Always translate its output into styled-components with theme tokens defined here. Never apply Tailwind CSS or generic palettes directly.
+
 ---
 
 ## 1. Color Theme
@@ -249,7 +251,7 @@ These are baked into `theme.transitions`. Do not use CSS default `ease`, `ease-i
 - Each page directory under `app/` follows Next.js App Router conventions
 - Pages that use styled-components or hooks must be `'use client'`
 - Data fetching uses `fetch` with `apiUrl()` from `lib/api.ts`
-- State: Zustand stores in `stores/` for auth and cart
+- State: TanStack Query for server state, React `useState` for local UI state
 - API calls go through `lib/api.ts` which handles credentials and JSON parsing
 
 ---

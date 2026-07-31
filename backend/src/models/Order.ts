@@ -27,6 +27,15 @@ export interface IShippingAddress {
   additionalInstructions?: string;
 }
 
+export interface ITrackingEntry {
+  status: string;
+  timestamp: Date;
+  note?: string;
+  riderName?: string;
+  riderPhone?: string;
+  estimatedArrival?: string;
+}
+
 export interface IOrder extends Document {
   orderNumber: string;
   user?: mongoose.Types.ObjectId;
@@ -45,6 +54,8 @@ export interface IOrder extends Document {
   paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded';
   paymentReference?: string;
   orderStatus: 'pending' | 'confirmed' | 'processing' | 'shipped' | 'delivered' | 'cancelled';
+  trackingNumber?: string;
+  trackingHistory: ITrackingEntry[];
   notes?: string;
   createdAt: Date;
   updatedAt: Date;
@@ -90,6 +101,18 @@ const shippingAddressSchema = new Schema<IShippingAddress>(
   { _id: false }
 );
 
+const trackingEntrySchema = new Schema<ITrackingEntry>(
+  {
+    status: { type: String, required: true },
+    timestamp: { type: Date, default: Date.now },
+    note: { type: String },
+    riderName: { type: String },
+    riderPhone: { type: String },
+    estimatedArrival: { type: String },
+  },
+  { _id: false }
+);
+
 const orderSchema = new Schema<IOrder>(
   {
     orderNumber: { type: String, required: true, unique: true },
@@ -128,13 +151,17 @@ const orderSchema = new Schema<IOrder>(
       enum: [
         'pending',
         'confirmed',
-        'processing',
-        'shipped',
+        'ready_for_shipping',
+        'with_rider',
+        'first_attempt',
+        'second_attempt',
         'delivered',
         'cancelled',
       ],
       default: 'pending',
     },
+    trackingNumber: { type: String },
+    trackingHistory: [trackingEntrySchema],
     notes: { type: String },
   },
   { timestamps: true }

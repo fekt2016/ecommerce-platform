@@ -1,14 +1,21 @@
 'use client';
 
+import { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { Container } from '../ui/Container';
 
 export function Footer() {
+  const [year, setYear] = useState<number | null>(null);
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
+
   return (
     <StyledFooter>
       <Container>
         <Content>
-          <p>&copy; {new Date().getFullYear()} Store. All rights reserved.</p>
+          <p>&copy; {year ?? '2025'} Store. All rights reserved.</p>
         </Content>
       </Container>
     </StyledFooter>

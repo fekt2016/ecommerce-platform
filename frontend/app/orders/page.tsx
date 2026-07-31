@@ -136,11 +136,13 @@ const OrderCard = styled.a`
   border-radius: ${({ theme }) => theme.radii.lg};
   text-decoration: none;
   color: inherit;
-  transition: all ${({ theme }) => theme.transitions.fast};
+  transition: border-color ${({ theme }) => theme.transitions.fast}, box-shadow ${({ theme }) => theme.transitions.fast};
 
-  &:hover {
-    border-color: ${({ theme }) => theme.colors.primary};
-    box-shadow: ${({ theme }) => theme.shadows.md};
+  @media (hover: hover) {
+    &:hover {
+      border-color: ${({ theme }) => theme.colors.primary};
+      box-shadow: ${({ theme }) => theme.shadows.md};
+    }
   }
 `;
 

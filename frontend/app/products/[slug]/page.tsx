@@ -43,6 +43,22 @@ export default function ProductDetailPage() {
                 alt={product.images[selectedImage].altText || product.name}
               />
             )}
+            {product.images.length > 1 && (
+              <>
+                <PrevButton
+                  onClick={() => setSelectedImage((prev) => (prev === 0 ? product.images.length - 1 : prev - 1))}
+                  aria-label="Previous image"
+                >
+                  ‹
+                </PrevButton>
+                <NextButton
+                  onClick={() => setSelectedImage((prev) => (prev === product.images.length - 1 ? 0 : prev + 1))}
+                  aria-label="Next image"
+                >
+                  ›
+                </NextButton>
+              </>
+            )}
           </MainImage>
           {product.images.length > 1 && (
             <Thumbnails>
@@ -132,11 +148,48 @@ const Layout = styled.div`
 
 const ImageSection = styled.div``;
 
+const NavButton = styled.button`
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.9);
+  color: ${({ theme }) => theme.colors.text};
+  font-size: 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity ${({ theme }) => theme.transitions.fast};
+  z-index: 1;
+
+  &:hover {
+    background: ${({ theme }) => theme.colors.white};
+  }
+`;
+
+const PrevButton = styled(NavButton)`
+  left: ${({ theme }) => theme.spacing[3]};
+`;
+
+const NextButton = styled(NavButton)`
+  right: ${({ theme }) => theme.spacing[3]};
+`;
+
 const MainImage = styled.div`
+  position: relative;
   aspect-ratio: 1;
   border-radius: ${({ theme }) => theme.radii.lg};
   overflow: hidden;
   background: ${({ theme }) => theme.colors.backgroundAlt};
+
+  &:hover ${NavButton} {
+    opacity: 1;
+  }
 
   img {
     width: 100%;

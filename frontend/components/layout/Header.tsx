@@ -70,8 +70,14 @@ export function Header() {
               </>
             ) : (
               <>
-                <GuestLink href="/orders">My Orders</GuestLink>
-                <GuestLink href="#" onClick={(e) => { e.preventDefault(); handleGuestSignOut(); }}>Sign Out</GuestLink>
+                {(hasCartItems || guestId) ? (
+                  <>
+                    <GuestLink href="/orders">My Orders</GuestLink>
+                    <GuestLink href="#" onClick={(e) => { e.preventDefault(); handleGuestSignOut(); }}>Sign Out</GuestLink>
+                  </>
+                ) : (
+                  <Link href="/login">Sign In</Link>
+                )}
                 <AvatarWrap>
                   <Link href="/login" style={{ position: 'relative', display: 'block' }}>
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

@@ -1,7 +1,6 @@
 ---
 description: Plans and reviews architecture for the reusable single-vendor e-commerce platform before implementation.
 mode: primary
-model: 
 ---
 
 # E-Commerce Architect

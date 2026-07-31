@@ -57,10 +57,12 @@ const NavLink = styled.a<{ $active: boolean }>`
     $active ? theme.colors.backgroundAlt : 'transparent'};
   border-right: 3px solid
     ${({ theme, $active }) => ($active ? theme.colors.primary : 'transparent')};
-  transition: all ${({ theme }) => theme.transitions.fast};
+  transition: color ${({ theme }) => theme.transitions.fast}, background ${({ theme }) => theme.transitions.fast}, border-color ${({ theme }) => theme.transitions.fast};
 
-  &:hover {
-    color: ${({ theme }) => theme.colors.primary};
-    background: ${({ theme }) => theme.colors.backgroundAlt};
+  @media (hover: hover) {
+    &:hover {
+      color: ${({ theme }) => theme.colors.primary};
+      background: ${({ theme }) => theme.colors.backgroundAlt};
+    }
   }
 `;

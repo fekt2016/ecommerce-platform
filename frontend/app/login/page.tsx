@@ -7,6 +7,7 @@ import styled from 'styled-components';
 import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { Spinner } from '@/components/ui/Spinner';
 import { useLogin } from '@/hooks/useAuth';
 import { api } from '@/lib/api';
 
@@ -55,7 +56,7 @@ export default function LoginPage() {
             />
           </Field>
           <Button type="submit" $fullWidth disabled={login.isPending}>
-            {login.isPending ? 'Signing in...' : 'Sign In'}
+            {login.isPending ? <><Spinner /> Signing in...</> : 'Sign In'}
           </Button>
         </Form>
         <FooterText>

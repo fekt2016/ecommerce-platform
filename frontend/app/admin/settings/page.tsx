@@ -601,8 +601,8 @@ const ChangeImageButton = styled.button`
   position: absolute;
   bottom: ${({ theme }) => theme.spacing[2]};
   right: ${({ theme }) => theme.spacing[2]};
-  background: rgba(0,0,0,0.6);
-  color: #fff;
+  background: ${({ theme }) => theme.colors.overlay};
+  color: ${({ theme }) => theme.colors.white};
   border: none;
   border-radius: ${({ theme }) => theme.radii.sm};
   padding: ${({ theme }) => theme.spacing[1]} ${({ theme }) => theme.spacing[3]};
@@ -622,10 +622,12 @@ const UploadButton = styled.button`
   justify-content: center;
   color: ${({ theme }) => theme.colors.textSecondary};
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
-  transition: border-color 0.2s;
+  transition: border-color ${({ theme }) => theme.transitions.fast};
 
-  &:hover {
-    border-color: ${({ theme }) => theme.colors.primary};
+  @media (hover: hover) {
+    &:hover {
+      border-color: ${({ theme }) => theme.colors.primary};
+    }
   }
 `;
 
@@ -643,9 +645,11 @@ const AddSlideButton = styled.button`
   color: ${({ theme }) => theme.colors.primary};
   font-size: ${({ theme }) => theme.typography.fontSize.sm};
   font-weight: ${({ theme }) => theme.typography.fontWeight.semibold};
-  transition: border-color 0.2s;
+  transition: border-color ${({ theme }) => theme.transitions.fast};
 
-  &:hover {
-    border-color: ${({ theme }) => theme.colors.primary};
+  @media (hover: hover) {
+    &:hover {
+      border-color: ${({ theme }) => theme.colors.primary};
+    }
   }
 `;

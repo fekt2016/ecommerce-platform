@@ -3,7 +3,12 @@ import { config } from './config';
 import { connectDatabase } from './config/database';
 
 async function start(): Promise<void> {
-  await connectDatabase();
+  try {
+    await connectDatabase();
+    console.log('Connected to MongoDB');
+  } catch (err) {
+    console.warn('MongoDB connection failed, running without database:', (err as Error).message);
+  }
 
   app.listen(config.port, () => {
     console.log(`Server running on port ${config.port}`);

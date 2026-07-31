@@ -74,6 +74,15 @@ export interface Order {
   paymentMethod: 'paystack' | 'cash_on_delivery';
   paymentStatus: 'pending' | 'paid' | 'failed' | 'refunded';
   orderStatus: string;
+  trackingNumber?: string;
+  trackingHistory?: {
+    status: string;
+    timestamp: string;
+    note?: string;
+    riderName?: string;
+    riderPhone?: string;
+    estimatedArrival?: string;
+  }[];
   createdAt: string;
 }
 

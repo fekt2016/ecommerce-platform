@@ -1,16 +1,7 @@
-import { Request, Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import { Order } from '../models/Order';
-import { Product } from '../models/Product';
-import { Cart } from '../models/Cart';
-import { DeliveryZone } from '../models/DeliveryZone';
-import { AppError } from '../middleware/errorHandler';
 import { AuthRequest } from '../middleware/auth';
-
-function generateOrderNumber(): string {
-  const timestamp = Date.now().toString(36).toUpperCase();
-  const random = Math.random().toString(36).substring(2, 6).toUpperCase();
-  return `ORD-${timestamp}-${random}`;
-}
+import { createOrder as createOrderService } from '../services/orderService';
 
 export async function createOrder(
   req: AuthRequest,
@@ -20,7 +11,7 @@ export async function createOrder(
   try {
     const {
       customerInformation,
-      items: frontendItems,
+      items,
       fulfillmentMethod,
       shippingAddress,
       paymentMethod,
@@ -29,94 +20,16 @@ export async function createOrder(
 
     const sessionId = req.cookies?.sessionId;
 
-    let items = frontendItems;
-
-    if (!items || items.length === 0) {
-      const cartQuery = req.user
-        ? { user: req.user._id }
-        : { sessionId };
-      const cart = await Cart.findOne(cartQuery).populate('items.product');
-
-      if (!cart || cart.items.length === 0) {
-        return next(new AppError('Cart is empty', 400));
-      }
-
-      items = cart.items.map((item: any) => ({
-        productId: item.product._id.toString(),
-        quantity: item.quantity,
-        variant: item.variant,
-      }));
-    }
-
-    let deliveryFee = 0;
-    if (fulfillmentMethod === 'delivery' && deliveryZoneId) {
-      const zone = await DeliveryZone.findById(deliveryZoneId);
-      if (!zone || !zone.isActive) {
-        return next(new AppError('Invalid delivery zone', 400));
-      }
-      deliveryFee = zone.deliveryFee;
-    }
-
-    let subtotal = 0;
-    const orderItems: any[] = [];
-
-    for (const item of items) {
-      const product = await Product.findById(item.productId);
-      if (!product || !product.isPublished) {
-        return next(new AppError(`Product not found: ${item.productId}`, 400));
-      }
-
-      const price = product.salePrice || product.price;
-
-      if (product.stock < item.quantity) {
-        return next(
-          new AppError(`Insufficient stock for ${product.name}`, 400)
-        );
-      }
-
-      const lineTotal = price * item.quantity;
-      subtotal += lineTotal;
-
-      orderItems.push({
-        product: product._id,
-        name: product.name,
-        sku: product.sku,
-        price,
-        quantity: item.quantity,
-        subtotal: lineTotal,
-        variant: item.variant || undefined,
-      });
-    }
-
-    const totalAmount = subtotal + deliveryFee;
-
-    const order = await Order.create({
-      orderNumber: generateOrderNumber(),
-      user: req.user?._id,
-      sessionId: req.user ? undefined : sessionId,
-      guestId: req.user ? undefined : req.cookies?.guestId,
-      customerInformation: {
-        fullName: customerInformation.fullName,
-        phone: customerInformation.phone,
-        email: customerInformation.email,
-      },
-      items: orderItems,
-      subtotal,
-      deliveryFee,
-      totalAmount,
-      currency: 'GHS',
+    const order = await createOrderService({
+      customerInformation,
+      items,
       fulfillmentMethod,
-      shippingAddress: fulfillmentMethod === 'delivery' ? shippingAddress : undefined,
+      shippingAddress,
       paymentMethod,
-      paymentStatus: paymentMethod === 'cash_on_delivery' ? 'pending' : 'pending',
-      orderStatus: 'pending',
+      deliveryZoneId,
+      userId: req.user?._id?.toString(),
+      sessionId,
     });
-
-    if (req.user) {
-      await Cart.findOneAndUpdate({ user: req.user._id }, { $set: { items: [] } });
-    } else if (sessionId) {
-      await Cart.findOneAndUpdate({ sessionId }, { $set: { items: [] } });
-    }
 
     res.status(201).json({ success: true, data: order });
   } catch (error) {
@@ -142,8 +55,7 @@ export async function getOrders(
       query = { sessionId };
     }
 
-    const orders = await Order.find(query).sort({ createdAt: -1 });
-
+    const orders = await Order.find(query).sort({ createdAt: -1 }).lean();
     res.json({ success: true, data: orders });
   } catch (error) {
     next(error);
@@ -151,18 +63,18 @@ export async function getOrders(
 }
 
 export async function getOrdersByGuestId(
-  req: Request,
+  req: AuthRequest,
   res: Response,
   next: NextFunction
 ): Promise<void> {
   try {
     const { guestId } = req.params;
     if (!guestId) {
-      return next(new AppError('Guest ID is required', 400));
+      res.status(400).json({ success: false, error: 'Guest ID is required' });
+      return;
     }
 
-    const orders = await Order.find({ guestId }).sort({ createdAt: -1 });
-
+    const orders = await Order.find({ guestId }).sort({ createdAt: -1 }).lean();
     res.json({ success: true, data: orders });
   } catch (error) {
     next(error);
@@ -170,35 +82,26 @@ export async function getOrdersByGuestId(
 }
 
 export async function getOrderById(
-  req: Request,
+  req: AuthRequest,
   res: Response,
   next: NextFunction
 ): Promise<void> {
   try {
-    const order = await Order.findById(req.params.id);
+    const order = await Order.findById(req.params.id).lean();
 
     if (!order) {
-      return next(new AppError('Order not found', 404));
+      res.status(404).json({ success: false, error: 'Order not found' });
+      return;
     }
 
-    res.json({ success: true, data: order });
-  } catch (error) {
-    next(error);
-  }
-}
+    const sessionId = req.cookies?.sessionId;
+    const isOwner = order.user?.toString() === req.user?._id?.toString();
+    const isGuestOwner = !order.user && order.sessionId && order.sessionId === sessionId;
+    const isAdmin = req.user?.role === 'admin';
 
-export async function getOrderByNumber(
-  req: Request,
-  res: Response,
-  next: NextFunction
-): Promise<void> {
-  try {
-    const order = await Order.findOne({
-      orderNumber: req.params.orderNumber,
-    });
-
-    if (!order) {
-      return next(new AppError('Order not found', 404));
+    if (!isOwner && !isGuestOwner && !isAdmin) {
+      res.status(403).json({ success: false, error: 'Not authorized to view this order' });
+      return;
     }
 
     res.json({ success: true, data: order });

@@ -52,7 +52,8 @@ export async function getProducts(
         .sort(sortOption)
         .skip(skip)
         .limit(limitNum)
-        .populate('category', 'name slug'),
+        .populate('category', 'name slug')
+        .lean(),
       Product.countDocuments(filter),
     ]);
 
@@ -80,7 +81,7 @@ export async function getProductBySlug(
     const product = await Product.findOne({ slug: req.params.slug }).populate(
       'category',
       'name slug'
-    );
+    ).lean();
 
     if (!product) {
       return next(new AppError('Product not found', 404));
@@ -101,7 +102,7 @@ export async function getProductById(
     const product = await Product.findById(req.params.id).populate(
       'category',
       'name slug'
-    );
+    ).lean();
 
     if (!product) {
       return next(new AppError('Product not found', 404));
@@ -119,22 +120,30 @@ export async function createProduct(
   next: NextFunction
 ): Promise<void> {
   try {
-    const body = { ...req.body };
+    const allowed: Record<string, unknown> = {};
+    const fields = [
+      'name', 'slug', 'description', 'brand', 'category', 'sku',
+      'price', 'salePrice', 'costPrice', 'stock', 'lowStockThreshold',
+      'condition', 'variants', 'specifications', 'isPublished', 'images',
+    ];
+    for (const f of fields) {
+      if (req.body[f] !== undefined) allowed[f] = req.body[f];
+    }
 
-    if (body.category && typeof body.category === 'string' && !body.category.match(/^[0-9a-fA-F]{24}$/)) {
-      const slug = body.category
+    if (allowed.category && typeof allowed.category === 'string' && !(allowed.category as string).match(/^[0-9a-fA-F]{24}$/)) {
+      const slug = (allowed.category as string)
         .toLowerCase()
         .replace(/[^\w\s-]/g, '')
         .replace(/[\s_]+/g, '-')
         .replace(/^-+|-+$/g, '');
       let category = await Category.findOne({ slug });
       if (!category) {
-        category = await Category.create({ name: body.category, slug });
+        category = await Category.create({ name: allowed.category as string, slug });
       }
-      body.category = category._id;
+      allowed.category = category._id;
     }
 
-    const product = await Product.create(body);
+    const product = await Product.create(allowed);
     res.status(201).json({ success: true, data: product });
   } catch (error) {
     next(error);
@@ -147,7 +156,16 @@ export async function updateProduct(
   next: NextFunction
 ): Promise<void> {
   try {
-    const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+    const allowed: Record<string, unknown> = {};
+    const fields = [
+      'name', 'slug', 'description', 'brand', 'category', 'sku',
+      'price', 'salePrice', 'costPrice', 'stock', 'lowStockThreshold',
+      'condition', 'variants', 'specifications', 'isPublished', 'images',
+    ];
+    for (const f of fields) {
+      if (req.body[f] !== undefined) allowed[f] = req.body[f];
+    }
+    const product = await Product.findByIdAndUpdate(req.params.id, allowed, {
       new: true,
       runValidators: true,
     });

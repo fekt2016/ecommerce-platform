@@ -21,6 +21,8 @@ const deliveryZoneSchema = new Schema<IDeliveryZone>(
   { timestamps: true }
 );
 
+deliveryZoneSchema.index({ isActive: 1, name: 1 });
+
 export const DeliveryZone = mongoose.model<IDeliveryZone>(
   'DeliveryZone',
   deliveryZoneSchema

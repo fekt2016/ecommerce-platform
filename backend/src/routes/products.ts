@@ -1,5 +1,4 @@
 import { Router } from 'express';
-import multer from 'multer';
 import {
   getProducts,
   getProductBySlug,
@@ -13,9 +12,9 @@ import {
 import { createProductValidation, updateProductValidation } from '../validators/product';
 import { handleValidation } from '../utils/validation';
 import { protect, adminOnly } from '../middleware/auth';
+import { upload } from '../utils/upload';
 
 const router = Router();
-const upload = multer({ dest: '/tmp/' });
 
 router.get('/', getProducts);
 router.get('/:slug', getProductBySlug);

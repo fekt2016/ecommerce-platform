@@ -29,7 +29,18 @@ export async function updateStoreSettings(
       settings = new StoreSettings();
     }
 
-    Object.assign(settings, req.body);
+    const allowed: Record<string, unknown> = {};
+    const fields = [
+      'storeName', 'logo', 'favicon', 'description', 'contactEmail',
+      'phoneNumber', 'currency', 'country', 'address', 'primaryColor',
+      'secondaryColor', 'deliveryEnabled', 'pickupEnabled',
+      'cashOnDeliveryEnabled', 'paystackEnabled', 'pickupLocation',
+      'pickupInstructions', 'heroSlides',
+    ];
+    for (const f of fields) {
+      if (req.body[f] !== undefined) allowed[f] = req.body[f];
+    }
+    Object.assign(settings, allowed);
     await settings.save();
 
     res.json({ success: true, data: settings });

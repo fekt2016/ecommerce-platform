@@ -1,27 +1,25 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import styled from 'styled-components';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/ErrorState';
-import {
-  useAdminOrders,
-  useUpdateOrderStatus,
-  useConfirmCodPayment,
-} from '@/hooks/useAdmin';
+import { useAdminOrders } from '@/hooks/useAdmin';
 
 const statusColors: Record<string, string> = {
   pending: '#f59e0b',
   confirmed: '#3b82f6',
-  processing: '#8b5cf6',
-  shipped: '#10b981',
+  ready_for_shipping: '#6366f1',
+  with_rider: '#f97316',
+  first_attempt: '#eab308',
+  second_attempt: '#ef4444',
   delivered: '#059669',
   cancelled: '#ef4444',
 };
 
 export default function AdminOrdersPage() {
+  const router = useRouter();
   const { data: orders, isLoading, isError, error, refetch } = useAdminOrders();
-  const updateStatus = useUpdateOrderStatus();
-  const confirmCod = useConfirmCodPayment();
 
   return (
     <div>
@@ -41,8 +39,9 @@ export default function AdminOrdersPage() {
               <Th>Total</Th>
               <Th>Payment</Th>
               <Th>Status</Th>
+              <Th>Tracking #</Th>
               <Th>Date</Th>
-              <Th>Actions</Th>
+              <Th></Th>
             </tr>
           </thead>
           <tbody>
@@ -62,38 +61,29 @@ export default function AdminOrdersPage() {
                 </Td>
                 <Td>
                   <Badge $color={statusColors[order.orderStatus] || '#6b7280'}>
-                    {order.orderStatus}
+                    {order.orderStatus.replace(/_/g, ' ')}
                   </Badge>
+                </Td>
+                <Td>
+                  {order.trackingNumber ? (
+                    <Track onClick={() => router.push(`/admin/orders/${order._id}`)}>
+                      {order.trackingNumber}
+                    </Track>
+                  ) : (
+                    <span style={{ color: 'var(--color-text-secondary)' }}>—</span>
+                  )}
                 </Td>
                 <Td>
                   {new Date(order.createdAt).toLocaleDateString()}
                 </Td>
                 <Td>
-                  <Actions>
-                    <select
-                      value={order.orderStatus}
-                      onChange={(e) =>
-                        updateStatus.mutate({ id: order._id, orderStatus: e.target.value })
-                      }
-                    >
-                      <option value="pending">Pending</option>
-                      <option value="confirmed">Confirmed</option>
-                      <option value="processing">Processing</option>
-                      <option value="shipped">Shipped</option>
-                      <option value="delivered">Delivered</option>
-                      <option value="cancelled">Cancelled</option>
-                    </select>
-                    {order.paymentMethod === 'cash_on_delivery' &&
-                      order.paymentStatus === 'pending' && (
-                        <Button
-                          $size="sm"
-                          $variant="outline"
-                          onClick={() => confirmCod.mutate(order._id)}
-                        >
-                          Confirm Payment
-                        </Button>
-                      )}
-                  </Actions>
+                  <Button
+                    $size="sm"
+                    $variant="outline"
+                    onClick={() => router.push(`/admin/orders/${order._id}`)}
+                  >
+                    View
+                  </Button>
                 </Td>
               </Tr>
             ))}
@@ -145,21 +135,16 @@ const Badge = styled.span<{ $color: string }>`
   color: ${({ $color }) => $color};
 `;
 
-const Actions = styled.div`
-  display: flex;
-  gap: ${({ theme }) => theme.spacing[2]};
-  align-items: center;
-
-  select {
-    padding: ${({ theme }) => `${theme.spacing[1]} ${theme.spacing[2]}`};
-    border: 1px solid ${({ theme }) => theme.colors.border};
-    border-radius: ${({ theme }) => theme.radii.sm};
-    font-size: ${({ theme }) => theme.typography.fontSize.sm};
-  }
-`;
-
 const Empty = styled.p`
   text-align: center;
   padding: ${({ theme }) => theme.spacing[16]} 0;
   color: ${({ theme }) => theme.colors.textSecondary};
+`;
+
+const Track = styled.span`
+  cursor: pointer;
+  color: ${({ theme }) => theme.colors.primary};
+  text-decoration: underline;
+  font-size: ${({ theme }) => theme.typography.fontSize.sm};
+  font-family: ${({ theme }) => theme.typography.fontFamily.mono};
 `;

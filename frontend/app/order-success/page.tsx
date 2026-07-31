@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import styled from 'styled-components';
 import { Container } from '@/components/ui/Container';
 import { Button } from '@/components/ui/Button';
@@ -16,6 +16,7 @@ function getGuestIdCookie(): string | null {
 }
 
 function OrderSuccessContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const orderId = searchParams.get('id');
   const { data: order, isError, error, refetch } = useOrder(orderId || '');
@@ -71,10 +72,10 @@ function OrderSuccessContent() {
         </Text>
       )}
       <Buttons>
-        <Button onClick={() => window.location.href = '/orders'}>
+        <Button onClick={() => router.push('/orders')}>
           View My Orders
         </Button>
-        <Button $variant="outline" onClick={() => window.location.href = '/'}>
+        <Button $variant="outline" onClick={() => router.push('/')}>
           Continue Shopping
         </Button>
       </Buttons>

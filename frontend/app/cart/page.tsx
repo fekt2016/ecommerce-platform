@@ -179,7 +179,7 @@ const QtyBtn = styled.button`
   align-items: center;
   justify-content: center;
   font-size: ${({ theme }) => theme.typography.fontSize.lg};
-  transition: all ${({ theme }) => theme.transitions.fast};
+  transition: transform ${({ theme }) => theme.transitions.fast}, border-color ${({ theme }) => theme.transitions.fast};
 
   &:active {
     transform: scale(0.95);

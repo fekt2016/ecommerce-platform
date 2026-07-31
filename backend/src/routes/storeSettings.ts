@@ -1,17 +1,18 @@
 import { Router } from 'express';
-import multer from 'multer';
 import {
   getStoreSettings,
   updateStoreSettings,
   uploadHeroImage,
 } from '../controllers/storeSettingsController';
 import { protect, adminOnly } from '../middleware/auth';
+import { updateStoreSettingsValidation } from '../validators/storeSettings';
+import { handleValidation } from '../utils/validation';
+import { upload } from '../utils/upload';
 
 const router = Router();
-const upload = multer({ dest: '/tmp/' });
 
 router.get('/', getStoreSettings);
-router.patch('/', protect, adminOnly, updateStoreSettings);
+router.patch('/', protect, adminOnly, updateStoreSettingsValidation, handleValidation, updateStoreSettings);
 router.post(
   '/upload-hero-image',
   protect,

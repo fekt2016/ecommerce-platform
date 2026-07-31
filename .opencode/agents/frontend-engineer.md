@@ -15,6 +15,7 @@ Before modifying frontend code, read:
 2. `PROJECT_SPEC.md`
 3. `frontend/DESIGN_SKILL.md`
 4. `frontend/package.json`
+5. `.opencode/skills/ui-ux-pro-max/SKILL.md` (design research tool)
 
 Then inspect relevant existing:
 
@@ -134,6 +135,40 @@ For server data:
 - Handle empty states
 
 Do not duplicate API data unnecessarily in React Context or local state.
+
+---
+
+## UI/UX Pro Max Integration
+
+Use the `ui-ux-pro-max` skill as a design research tool for inspiration. Follow these rules:
+
+1. **Research only** — Use `search.py` to explore styles, color palettes, typography, UX patterns, or layout ideas.
+2. **Always translate to styled-components** — The skill defaults to Tailwind CSS. Convert all output to styled-components with theme tokens. Never output Tailwind classes.
+3. **Never bypass the existing design system** — If the skill recommends a color or font, check whether an equivalent theme token already exists in `frontend/styles/theme.ts` and `frontend/DESIGN_SKILL.md`. Only use the skill's recommendations as inspiration; translate them into theme tokens.
+4. **Do not create a separate design-system directory** — The project's design system lives in `frontend/DESIGN_SKILL.md` and `frontend/styles/theme.ts`. Do not run `--persist` or create `design-system/MASTER.md`.
+5. **Use the correct stack flag** — Always pass `--stack nextjs` and `-f markdown` when searching.
+6. **Never override project rules** — If the skill's recommendations conflict with `AGENTS.md`, `PROJECT_SPEC.md`, or `DESIGN_SKILL.md`, the project rules win.
+
+### Skill Precedence (highest to lowest)
+
+```
+AGENTS.md / PROJECT_SPEC.md   → overarching rules
+DESIGN_SKILL.md + theme.ts     → authoritative design system
+emil-design-eng skill          → animation/polish rules
+frontend-design skill          → general design direction
+ui-ux-pro-max skill            → research and inspiration only
+visual-qa skill                → post-build verification
+```
+
+### Typical Workflow
+
+1. **Research** — Query UI/UX Pro Max for design direction:
+   ```bash
+   python3 .opencode/skills/ui-ux-pro-max/scripts/search.py "<query>" --design-system --stack nextjs -f markdown
+   ```
+2. **Map to theme** — Translate results into existing theme tokens. If a needed token doesn't exist, add it to `theme.ts` and `DESIGN_SKILL.md`.
+3. **Build** — Implement using styled-components with theme tokens.
+4. **Verify** — Run visual-qa checks.
 
 ---
 

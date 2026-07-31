@@ -9,9 +9,11 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { useCart } from '@/hooks/useCart';
+import { useDeliveryZones } from '@/hooks/useStore';
+import { useStoreSettings } from '@/hooks/useStore';
 import { api } from '@/lib/api';
-import { useQuery } from '@tanstack/react-query';
-import type { DeliveryZone, StoreSettings } from '@/types';
+
+const GHANA_PHONE_REGEX = /^(?:\+233|0)[1-9]\d{8}$/;
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -21,18 +23,10 @@ export default function CheckoutPage() {
   const [deliveryFee, setDeliveryFee] = useState(0);
   const [saving, setSaving] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const [phoneError, setPhoneError] = useState('');
 
-  const { data: zones } = useQuery({
-    queryKey: ['delivery-zones'],
-    queryFn: () =>
-      api<{ data: DeliveryZone[] }>('/delivery-zones').then((r) => r.data),
-  });
-
-  const { data: settings } = useQuery({
-    queryKey: ['store-settings'],
-    queryFn: () =>
-      api<{ data: StoreSettings | null }>('/store-settings').then((r) => r.data),
-  });
+  const { data: zones } = useDeliveryZones();
+  const { data: settings } = useStoreSettings();
 
   const [form, setForm] = useState({
     fullName: '',
@@ -59,8 +53,21 @@ export default function CheckoutPage() {
   );
   const total = subtotal + deliveryFee;
 
+  const handlePhoneChange = (value: string) => {
+    setForm((p) => ({ ...p, phone: value }));
+    if (value && !GHANA_PHONE_REGEX.test(value)) {
+      setPhoneError('Enter a valid Ghana phone number (e.g. 024XXX XXXX)');
+    } else {
+      setPhoneError('');
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!GHANA_PHONE_REGEX.test(form.phone)) {
+      setPhoneError('Enter a valid Ghana phone number (e.g. 024XXX XXXX)');
+      return;
+    }
     setSaving(true);
     try {
       const res = await api<{ data: { _id: string } }>('/orders', {
@@ -79,6 +86,7 @@ export default function CheckoutPage() {
                   city: form.city,
                   area: form.area,
                   digitalAddress: form.digitalAddress,
+                  additionalInstructions: form.additionalInstructions || undefined,
                 }
               : undefined,
           paymentMethod: form.paymentMethod,
@@ -160,11 +168,11 @@ export default function CheckoutPage() {
                 <Label>Phone</Label>
                 <Input
                   value={form.phone}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, phone: e.target.value }))
-                  }
+                  onChange={(e) => handlePhoneChange(e.target.value)}
                   required
+                  type="tel"
                 />
+                {phoneError && <FieldError>{phoneError}</FieldError>}
               </Field>
             </Row>
             <Field>
@@ -499,6 +507,11 @@ const Empty = styled.div`
   gap: ${({ theme }) => theme.spacing[6]};
   align-items: center;
   color: ${({ theme }) => theme.colors.textSecondary};
+`;
+
+const FieldError = styled.p`
+  color: ${({ theme }) => theme.colors.error};
+  font-size: ${({ theme }) => theme.typography.fontSize.xs};
 `;
 
 const ErrorText = styled.p`

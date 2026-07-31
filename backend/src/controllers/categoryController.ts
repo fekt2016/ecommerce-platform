@@ -9,7 +9,7 @@ export async function getCategories(
   next: NextFunction
 ): Promise<void> {
   try {
-    const categories = await Category.find({ isActive: true }).sort({ name: 1 });
+    const categories = await Category.find({ isActive: true }).sort({ name: 1 }).lean();
     res.json({ success: true, data: categories });
   } catch (error) {
     next(error);
@@ -22,7 +22,7 @@ export async function getAllCategories(
   next: NextFunction
 ): Promise<void> {
   try {
-    const categories = await Category.find().sort({ name: 1 });
+    const categories = await Category.find().sort({ name: 1 }).lean();
     res.json({ success: true, data: categories });
   } catch (error) {
     next(error);
@@ -35,7 +35,8 @@ export async function createCategory(
   next: NextFunction
 ): Promise<void> {
   try {
-    const category = await Category.create(req.body);
+    const { name, slug, description, image, isActive } = req.body;
+    const category = await Category.create({ name, slug, description, image, isActive });
     res.status(201).json({ success: true, data: category });
   } catch (error) {
     next(error);
@@ -48,7 +49,12 @@ export async function updateCategory(
   next: NextFunction
 ): Promise<void> {
   try {
-    const category = await Category.findByIdAndUpdate(req.params.id, req.body, {
+    const allowed: Record<string, unknown> = {};
+    const fields = ['name', 'slug', 'description', 'image', 'isActive'];
+    for (const f of fields) {
+      if (req.body[f] !== undefined) allowed[f] = req.body[f];
+    }
+    const category = await Category.findByIdAndUpdate(req.params.id, allowed, {
       new: true,
       runValidators: true,
     });
